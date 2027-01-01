@@ -17,4 +17,5 @@ coverage/
 .DS_Store
 .vercel/
 .vercel-url
+next-env.d.ts
 tsconfig.tsbuildinfo
