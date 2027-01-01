@@ -1,0 +1,184 @@
+/*
+ * Visual Direction: Drafting Workbench
+ * Palette:
+ *   - Page Canvas: #F7F8FA / oklch(97.7% 0.004 248)
+ *   - Elevated Surface: #FFFFFF / oklch(100% 0 0)
+ *   - Subtle Surface: #F0F3F7 / oklch(95.8% 0.007 248)
+ *   - Primary Ink: #111827 / oklch(21% 0.025 252)
+ *   - Muted Ink: #526072 / oklch(48% 0.024 248)
+ *   - Rule / Border: #DDE3EC / oklch(90.5% 0.012 248)
+ *   - Primary Accent: #0F4C81 / oklch(41% 0.115 248)
+ * Typography:
+ *   - UI / Display: Plus Jakarta Sans (400, 500, 600, 700)
+ *   - Code / Metadata: JetBrains Mono (400, 500, 600)
+ * Layout Concept:
+ *   Asymmetric two-pane developer workbench (52% builder / 48% sticky compiled output)
+ *   immediately above the fold under a 56px utility header, stacking cleanly at 390px.
+ * Memorable Principle:
+ *   Live multi-file Claude Code skill compiler paired with a recursive-descent
+ *   condition expression parser and security/AST audit inspector.
+ */
+
+@import "tailwindcss";
+
+@theme {
+  /* Reset stock Tailwind namespaces so generic defaults cannot leak in */
+  --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+
+  /* Semantic surface & ink palette */
+  --color-canvas: oklch(97.7% 0.004 248);
+  --color-surface: oklch(100% 0 0);
+  --color-surface-subtle: oklch(95.8% 0.007 248);
+  --color-surface-code: oklch(96.8% 0.006 248);
+  --color-ink: oklch(21% 0.025 252);
+  --color-ink-secondary: oklch(34% 0.024 250);
+  --color-ink-muted: oklch(48% 0.024 248);
+  --color-border: oklch(90.5% 0.012 248);
+  --color-border-strong: oklch(82% 0.018 248);
+
+  /* Single restrained accent: Cobalt Blueprint (#0F4C81) */
+  --color-accent: oklch(41% 0.115 248);
+  --color-accent-hover: oklch(34% 0.105 248);
+  --color-accent-tint: oklch(95.5% 0.022 248);
+  --color-accent-border: oklch(78% 0.065 248);
+  --color-on-accent: oklch(99% 0.003 248);
+
+  /* Semantic status tones */
+  --color-success: oklch(48% 0.11 158);
+  --color-success-tint: oklch(96% 0.025 158);
+  --color-success-border: oklch(84% 0.06 158);
+  --color-warning: oklch(52% 0.12 68);
+  --color-warning-tint: oklch(96.5% 0.03 75);
+  --color-warning-border: oklch(86% 0.075 72);
+  --color-danger: oklch(48% 0.17 26);
+  --color-danger-tint: oklch(96.5% 0.024 24);
+  --color-danger-border: oklch(85% 0.075 24);
+
+  /* Typography families */
+  --font-sans: var(--font-plus-jakarta), "Plus Jakarta Sans", sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", monospace;
+
+  /* Concentric corner radii (12px outer -> 8px nested -> 6px controls -> 4px badges) */
+  --radius-none: 0px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  /* Layered surface-tinted shadows reserved strictly for overlays */
+  --shadow-none: none;
+  --shadow-popover: 0 2px 6px oklch(21% 0.03 248 / 0.06), 0 10px 24px oklch(21% 0.03 248 / 0.08);
+  --shadow-modal: 0 4px 12px oklch(21% 0.03 248 / 0.08), 0 20px 48px oklch(21% 0.03 248 / 0.14);
+}
+
+:root {
+  --background: var(--color-canvas);
+  --foreground: var(--color-ink);
+  --card: var(--color-surface);
+  --primary: var(--color-accent);
+  --muted: var(--color-surface-subtle);
+  --border: var(--color-border);
+  --ring: var(--color-accent);
+  --destructive: var(--color-danger);
+  --ease-out-crisp: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  body {
+    min-height: 100svh;
+    background-color: var(--background);
+    color: var(--foreground);
+    overflow-x: clip;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [role="button"][aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  code,
+  pre,
+  kbd {
+    font-family: var(--font-mono);
+  }
+}
+
+@keyframes workbench-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes popover-open {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(-2px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes input-shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-3px);
+  }
+  75% {
+    transform: translateX(3px);
+  }
+}
+
+.animate-workbench-enter {
+  animation: workbench-enter 200ms var(--ease-out-crisp) both;
+}
+
+.animate-popover-open {
+  animation: popover-open 180ms var(--ease-out-crisp) both;
+  transform-origin: top right;
+}
+
+.animate-input-shake {
+  animation: input-shake 200ms var(--ease-out-crisp);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
