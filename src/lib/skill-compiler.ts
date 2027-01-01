@@ -339,6 +339,11 @@ function buildHooksAndScheduleJson(spec: SkillSpec, cronSummary: string): string
   return JSON.stringify(payload, null, 2);
 }
 
+export function buildInstallCommand(slug: string, scope: SkillSpec["scope"]): string {
+  const dir = scope === "project" ? `.claude/skills/${slug}` : `$HOME/.claude/skills/${slug}`;
+  return `mkdir -p "${dir}" && cp SKILL.md "${dir}/SKILL.md" && chmod +x "scripts/run-${slug}.sh"`;
+}
+
 export function compileSkillSpec(spec: SkillSpec, now: Date = new Date()): CompileResult {
   const diagnostics: DiagnosticItem[] = [];
   const conditionAudit: ConditionAuditEntry[] = [];

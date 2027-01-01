@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getDefaultPreset, SKILL_PRESETS } from "@/lib/presets";
-import { compileSkillSpec, parseSkillMarkdown } from "@/lib/skill-compiler";
+import { buildInstallCommand, compileSkillSpec, parseSkillMarkdown } from "@/lib/skill-compiler";
 import { createZipArchive } from "@/lib/zip";
 
 describe("skill compiler, auditor, importer, and zip archiver", () => {
@@ -65,5 +65,14 @@ describe("skill compiler, auditor, importer, and zip archiver", () => {
     expect(bytes[eocdOffset + 1]).toBe(0x4b);
     expect(bytes[eocdOffset + 2]).toBe(0x05);
     expect(bytes[eocdOffset + 3]).toBe(0x06);
+  });
+
+  it("builds scope-aware install CLI commands for project and personal scopes", () => {
+    expect(buildInstallCommand("weekly-project-review", "project")).toBe(
+      'mkdir -p ".claude/skills/weekly-project-review" && cp SKILL.md ".claude/skills/weekly-project-review/SKILL.md" && chmod +x "scripts/run-weekly-project-review.sh"'
+    );
+    expect(buildInstallCommand("daily-coding-habit", "personal")).toContain(
+      "$HOME/.claude/skills/daily-coding-habit"
+    );
   });
 });

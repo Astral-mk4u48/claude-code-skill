@@ -11,8 +11,10 @@ import {
   IconInfoCircle,
   IconLoader2,
   IconRefresh,
+  IconTerminal2,
 } from "@tabler/icons-react";
 import type { CompileResult } from "@/lib/schema";
+import { buildInstallCommand } from "@/lib/skill-compiler";
 
 export type OutputTab = "skill" | "shell" | "hooks" | "audit";
 
@@ -44,6 +46,25 @@ export function OutputInspector({
   copiedRecently,
 }: OutputInspectorProps) {
   const [wrapLines, setWrapLines] = useState(false);
+  const [copiedInstall, setCopiedInstall] = useState(false);
+
+  const installCmd = compiled
+    ? buildInstallCommand(
+        compiled.slug,
+        compiled.installPath.startsWith("~") ? "personal" : "project"
+      )
+    : "";
+
+  async function handleCopyInstall() {
+    if (!installCmd) return;
+    try {
+      await navigator.clipboard.writeText(installCmd);
+      setCopiedInstall(true);
+      setTimeout(() => setCopiedInstall(false), 1800);
+    } catch {
+      // Clipboard blocked in restricted contexts; user can still select the command text.
+    }
+  }
 
   const errorCount = compiled?.diagnostics.filter((d) => d.severity === "error").length ?? 0;
   const warningCount = compiled?.diagnostics.filter((d) => d.severity === "warning").length ?? 0;
@@ -361,13 +382,33 @@ export function OutputInspector({
         ) : null}
       </div>
 
-      {/* Footer Timestamp */}
+      {/* Quick Install CLI Snippet & Timestamp */}
       {compiled ? (
-        <div className="flex items-center justify-between gap-2 border-t border-border px-4 py-2 text-[11px] text-ink-muted">
-          <span className="truncate font-mono">/{compiled.slug}</span>
-          <span className="shrink-0 font-mono">
-            Compiled {new Date(compiled.compiledAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
-          </span>
+        <div className="border-t border-border bg-surface-subtle/40 px-4 py-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-1.5 text-[11px] text-ink-secondary">
+              <IconTerminal2 size={14} stroke={1.5} className="shrink-0 text-ink-muted" aria-hidden="true" />
+              <code className="truncate font-mono">{installCmd}</code>
+            </div>
+            <button
+              type="button"
+              onClick={() => void handleCopyInstall()}
+              className="inline-flex h-8 shrink-0 items-center gap-1 rounded-xs border border-border bg-surface px-2 text-[11px] font-medium text-ink whitespace-nowrap transition-colors duration-150 hover:border-border-strong"
+            >
+              {copiedInstall ? (
+                <IconCheck size={13} stroke={1.5} className="text-success" aria-hidden="true" />
+              ) : (
+                <IconCopy size={13} stroke={1.5} aria-hidden="true" />
+              )}
+              <span>{copiedInstall ? "Copied" : "Copy CLI"}</span>
+            </button>
+          </div>
+          <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-ink-muted">
+            <span className="truncate font-mono">/{compiled.slug}</span>
+            <span className="shrink-0 font-mono">
+              Compiled {new Date(compiled.compiledAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+            </span>
+          </div>
         </div>
       ) : null}
     </aside>

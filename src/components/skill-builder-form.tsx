@@ -832,6 +832,26 @@ export function SkillBuilderForm({
               </button>
             </div>
 
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {[
+                'commits_count > 0 && (branch == "main" || !dry_run)',
+                "changed_files >= 5 && exit_code == 0",
+                'branch contains "release" && !dry_run',
+              ].map((sample) => (
+                <button
+                  key={sample}
+                  type="button"
+                  onClick={() => {
+                    setTestExpr(sample);
+                    void runConditionEvaluator(sample);
+                  }}
+                  className="rounded-xs border border-border bg-surface px-2 py-1 font-mono text-[11px] text-ink-secondary transition-colors duration-150 hover:border-accent-border hover:text-accent"
+                >
+                  {sample}
+                </button>
+              ))}
+            </div>
+
             <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
               <div>
                 <label className="mb-1 block font-mono text-[11px] text-ink-muted">
